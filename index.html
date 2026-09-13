@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendiario Condiviso — Calm & Privacy-Native</title>
+    <!-- Modern Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel">
+            <div class="logo">
+                <i class="fa-solid fa-calendar-check"></i>
+                <div class="logo-text">
+                    <span class="logo-title">Calendiario</span>
+                    <span class="logo-sub">Calm & Privacy-Native</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-link active" id="nav-dashboard">
+                    <i class="fa-solid fa-table-cells-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-link" id="nav-changelog">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Registro Mutazioni</span>
+                    <span class="nav-badge" id="changelog-count">3</span>
+                </a>
+                <a href="#" class="nav-link highlight-link" id="nav-subscribe">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Sottoscrizione Privacy</span>
+                    <span class="badge-mini">Zero Tracking</span>
+                </a>
+            </nav>
+
+            <!-- Role Selector with Visual Clarity -->
+            <div class="role-selector glass-panel-inner">
+                <div class="role-header">
+                    <h4>Livello di Accesso</h4>
+                    <span class="role-pill" id="current-role-badge">Admin</span>
+                </div>
+                <div class="toggle-wrapper">
+                    <input type="radio" id="role-admin" name="role" value="admin" checked>
+                    <label for="role-admin">
+                        <i class="fa-solid fa-user-shield"></i> Admin
+                    </label>
+                    <input type="radio" id="role-visitor" name="role" value="visitor">
+                    <label for="role-visitor">
+                        <i class="fa-solid fa-eye"></i> Visita
+                    </label>
+                    <div class="toggle-slider"></div>
+                </div>
+                <p class="role-desc" id="role-description">
+                    <strong>Pieno controllo:</strong> pianifica lezioni, dichiara slot TBD con scadenze certe e gestisci le riprogrammazioni.
+                </p>
+            </div>
+
+            <!-- Privacy Guarantee Micro-Card -->
+            <div class="privacy-card glass-panel-inner">
+                <div class="privacy-header">
+                    <i class="fa-solid fa-fingerprint"></i>
+                    <span>Zero-Surveillance</span>
+                </div>
+                <p class="privacy-text">Nessun cookie, nessun account obbligatorio. Feed aperti iCal e RSS a sovranità del fruitore.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header glass-panel">
+                <div class="header-left">
+                    <div class="header-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-input" placeholder="Cerca lezioni, docenti o aule...">
+                    </div>
+                    <!-- Epistemic Filter -->
+                    <div class="filter-chips">
+                        <button class="chip active" data-filter="all">Tutti</button>
+                        <button class="chip" data-filter="confirmed"><span class="dot dot-confirmed"></span> Confermati</button>
+                        <button class="chip" data-filter="tbd"><span class="dot dot-tbd"></span> TBD con Scadenza</button>
+                        <button class="chip" data-filter="rescheduled"><span class="dot dot-rescheduled"></span> Riprogrammati</button>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="btn btn-secondary-glass" id="btn-open-subscribe">
+                        <i class="fa-solid fa-bell-slash"></i> Sottoscrizione Calma
+                    </button>
+                    <button class="icon-btn tooltip" id="btn-quick-changelog" data-tooltip="Cronologia Variazioni">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span class="badge" id="badge-mutations">3</span>
+                    </button>
+                    <div class="avatar-badge">
+                        <div class="avatar" id="avatar-icon">
+                            <i class="fa-solid fa-user-gear"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Calendar Canvas -->
+            <div class="calendar-wrapper glass-panel">
+                <div class="calendar-header">
+                    <div class="month-nav">
+                        <button class="icon-btn" id="prev-month" aria-label="Mese precedente"><i class="fa-solid fa-chevron-left"></i></button>
+                        <h2 id="current-month-year">Settembre 2026</h2>
+                        <button class="icon-btn" id="next-month" aria-label="Mese successivo"><i class="fa-solid fa-chevron-right"></i></button>
+                        <button class="btn btn-small btn-secondary-glass" id="btn-today">Oggi</button>
+                    </div>
+
+                    <div class="legend-bar">
+                        <span class="legend-item"><span class="legend-color legend-confirmed"></span> Confermato</span>
+                        <span class="legend-item"><span class="legend-color legend-tbd"></span> TBD (con Scadenza TTL)</span>
+                        <span class="legend-item"><span class="legend-color legend-rescheduled"></span> Riprogrammato</span>
+                        <span class="legend-item"><span class="legend-color legend-ghost"></span> Ghost (Vecchio Slot)</span>
+                    </div>
+
+                    <div class="calendar-actions">
+                        <button class="btn btn-primary" id="btn-add-event">
+                            <i class="fa-solid fa-plus"></i> Nuova Lezione
+                        </button>
+                    </div>
+                </div>
+
+                <div class="calendar-grid">
+                    <div class="weekdays">
+                        <div>Lun</div>
+                        <div>Mar</div>
+                        <div>Mer</div>
+                        <div>Gio</div>
+                        <div>Ven</div>
+                        <div>Sab</div>
+                        <div>Dom</div>
+                    </div>
+                    <div class="days" id="calendar-days">
+                        <!-- Giorni generati dinamicamente -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: Aggiungi / Modifica Evento (Admin) -->
+    <div class="modal-overlay" id="event-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <h3 id="modal-title">Nuova Lezione / Evento</h3>
+                    <span class="modal-sub">Dichiara chiaramente lo statuto epistemico</span>
+                </div>
+                <button class="icon-btn close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="event-form">
+                    <input type="hidden" id="event-id">
+                    <input type="hidden" id="event-date">
+                    
+                    <div class="form-group">
+                        <label for="event-title">Titolo Lezione o Insegnamento</label>
+                        <input type="text" id="event-title" required placeholder="Es. Semiotica dell'Interazione">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="event-time">Orario Inizio</label>
+                            <input type="time" id="event-time" required>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="event-duration">Durata</label>
+                            <select id="event-duration">
+                                <option value="1h">1 ora</option>
+                                <option value="2h" selected>2 ore</option>
+                                <option value="3h">3 ore</option>
+                                <option value="4h">4 ore</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Epistemic Status Selector -->
+                    <div class="form-group">
+                        <label>Statuto di Certezza (Antidoto all'Ansia)</label>
+                        <div class="status-selector-grid">
+                            <label class="status-radio-card">
+                                <input type="radio" name="event-status" value="confirmed" checked>
+                                <div class="status-card-inner status-card-confirmed">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <strong>Confermato</strong>
+                                    <small>Orario e aula certi</small>
+                                </div>
+                            </label>
+
+                            <label class="status-radio-card">
+                                <input type="radio" name="event-status" value="tbd">
+                                <div class="status-card-inner status-card-tbd">
+                                    <i class="fa-solid fa-hourglass-half"></i>
+                                    <strong>In Definizione (TBD)</strong>
+                                    <small>Con data limite certa</small>
+                                </div>
+                            </label>
+
+                            <label class="status-radio-card">
+                                <input type="radio" name="event-status" value="rescheduled">
+                                <div class="status-card-inner status-card-rescheduled">
+                                    <i class="fa-solid fa-arrows-split-up-and-left"></i>
+                                    <strong>Riprogrammata</strong>
+                                    <small>Lascia traccia fossile</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- TBD Details (Visible only when TBD is selected) -->
+                    <div class="form-group hidden" id="group-tbd-details">
+                        <label for="event-tbd-deadline">
+                            <i class="fa-solid fa-stopwatch"></i> Deadline di Certezza (TTL dell'incertezza)
+                        </label>
+                        <input type="text" id="event-tbd-deadline" placeholder="Es. Entro Mercoledì 16 ore 18:00">
+                        <span class="help-text">Fino a questo momento gli studenti sanno che non devono preoccuparsi né controllare.</span>
+                    </div>
+
+                    <!-- Reschedule Details (Visible only when Rescheduled is selected) -->
+                    <div class="form-group hidden" id="group-reschedule-details">
+                        <label for="event-previous-slot">
+                            <i class="fa-solid fa-ghost"></i> Spostata da (Data / Orario precedente)
+                        </label>
+                        <div class="form-row">
+                            <input type="date" id="event-previous-date" class="flex-1">
+                            <input type="time" id="event-previous-time" class="flex-1">
+                        </div>
+                        <span class="help-text">Verrà creato automaticamente uno "Slot Ghost" nella vecchia data per 48h.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Colore Categoria</label>
+                        <div class="color-picker">
+                            <input type="radio" name="event-color" value="primary" id="color-primary" checked>
+                            <label for="color-primary" class="color-swatch bg-primary"></label>
+                            
+                            <input type="radio" name="event-color" value="success" id="color-success">
+                            <label for="color-success" class="color-swatch bg-success"></label>
+                            
+                            <input type="radio" name="event-color" value="warning" id="color-warning">
+                            <label for="color-warning" class="color-swatch bg-warning"></label>
+                            
+                            <input type="radio" name="event-color" value="danger" id="color-danger">
+                            <label for="color-danger" class="color-swatch bg-danger"></label>
+
+                            <input type="radio" name="event-color" value="purple" id="color-purple">
+                            <label for="color-purple" class="color-swatch bg-purple"></label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal" type="button">Annulla</button>
+                <button class="btn btn-danger hidden" id="btn-delete-event" type="button">Elimina</button>
+                <button class="btn btn-primary" id="btn-save-event" type="button">Salva & Registra Diff</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Scheda Dettaglio Epistemico per il Visitatore -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <span class="modal-badge-status" id="detail-badge-status">Confermato</span>
+                    <h3 id="detail-title">Titolo Lezione</h3>
+                </div>
+                <button class="icon-btn close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-info-block">
+                    <div class="detail-row">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="detail-date-time">Lunedì 14 Settembre — 10:00 (2h)</span>
+                    </div>
+                    
+                    <div class="detail-epistemic-box" id="detail-epistemic-box">
+                        <h4 id="detail-box-title">Stato della Lezione</h4>
+                        <p id="detail-box-desc">Descrizione dello stato.</p>
+                        <div class="ttl-counter" id="detail-ttl-box">
+                            <i class="fa-solid fa-hourglass-start"></i>
+                            <span id="detail-ttl-text">Certezza attesa entro: Giovedì 18:00</span>
+                        </div>
+                    </div>
+
+                    <div class="ghost-reference-box hidden" id="detail-ghost-box">
+                        <i class="fa-solid fa-ghost"></i>
+                        <span>Questa lezione era originariamente prevista il: <strong id="detail-previous-slot-text">Mercoledì 10 Settembre</strong></span>
+                    </div>
+                </div>
+
+                <div class="calm-reassurance">
+                    <i class="fa-solid fa-mug-hot"></i>
+                    <span>Non hai bisogno di controllare continuamente. Se sei iscritto al feed o alle notifiche locali, verrai avvisato solo in caso di effettiva variazione.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Sottoscrizione Calma & Privacy-Native -->
+    <div class="modal-overlay" id="subscribe-modal">
+        <div class="modal modal-wide glass-panel">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <div class="privacy-badge-banner">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>100% Privacy-Native • Zero Tracking</span>
+                    </div>
+                    <h3>Sottoscrizione Calma & Notifiche Decentrate</h3>
+                    <span class="modal-sub">Rimani aggiornato sul calendario senza cedere dati personali o subire spam ansiogeno</span>
+                </div>
+                <button class="icon-btn close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <!-- 3 Pillars of Calm Subscriptions -->
+                <div class="subscribe-grid">
+                    <!-- Option 1: Webcal / iCal -->
+                    <div class="sub-card glass-panel-inner">
+                        <div class="sub-icon bg-indigo">
+                            <i class="fa-solid fa-calendar-plus"></i>
+                        </div>
+                        <h4>Feed iCal / Webcal Dinamico</h4>
+                        <p>Sincronizza le lezioni direttamente su Apple Calendar, Google Calendar, Thunderbird o Proton Calendar. Si aggiorna in background da solo.</p>
+                        <div class="sub-code-box">
+                            <code id="webcal-code">webcal://calendiario.local/feed.ics</code>
+                            <button class="btn-copy" id="btn-copy-webcal" title="Copia link"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <div class="sub-footer-badge">
+                            <i class="fa-solid fa-lock"></i> Nessun account richiesto
+                        </div>
+                    </div>
+
+                    <!-- Option 2: RSS / Atom Mutazioni -->
+                    <div class="sub-card glass-panel-inner">
+                        <div class="sub-icon bg-amber">
+                            <i class="fa-solid fa-square-rss"></i>
+                        </div>
+                        <h4>Feed RSS delle Sole Variazioni</h4>
+                        <p>Non vuoi tutte le lezioni ma solo sapere <em>quando cambia un orario o un TBD viene sciolto</em>? Iscriviti al feed RSS con il tuo lettore preferito.</p>
+                        <div class="sub-code-box">
+                            <code id="rss-code">https://calendiario.local/diff.xml</code>
+                            <button class="btn-copy" id="btn-copy-rss" title="Copia link"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                        <div class="sub-footer-badge">
+                            <i class="fa-solid fa-filter"></i> Zero rumore, solo diff
+                        </div>
+                    </div>
+
+                    <!-- Option 3: Local Browser Notification -->
+                    <div class="sub-card glass-panel-inner">
+                        <div class="sub-icon bg-emerald">
+                            <i class="fa-solid fa-laptop-code"></i>
+                        </div>
+                        <h4>Notifiche Locali (Client-Side)</h4>
+                        <p>Attiva le notifiche di sistema direttamente in questo browser. La logica è 100% locale: nessun server centrale memorizza chi sei.</p>
+                        <button class="btn btn-emerald-action" id="btn-enable-local-notif">
+                            <i class="fa-solid fa-bell"></i> Attiva Notifiche Locali
+                        </button>
+                        <div class="sub-footer-badge" id="local-notif-status">
+                            <i class="fa-solid fa-shield-cat"></i> Nessun push-server terzo
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manifesto Privacy -->
+                <div class="privacy-manifesto glass-panel-inner">
+                    <div class="manifesto-title">
+                        <i class="fa-solid fa-hand-holding-heart"></i>
+                        <strong>Il Nostro Patto di Ergonomia e Rispetto dell'Attenzione</strong>
+                    </div>
+                    <ul class="manifesto-list">
+                        <li><strong>Zero Profilazione:</strong> Nessun indirizzo email richiesto, nessun numero di telefono, nessun pixel di tracciamento.</li>
+                        <li><strong>Principio Anti-Allarmismo:</strong> Le variazioni programmate con più di 48 ore di anticipo non inviano segnali acustici o notifiche aggressive; vengono aggregate nel digest mattutino.</li>
+                        <li><strong>Diritto alla Disconnessione:</strong> Puoi revocare l'accesso in qualsiasi momento senza dover compilare form o "chiedere permesso".</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close-modal">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DRAWER: Registro Variazioni (Changelog Audit Trail) -->
+    <div class="drawer-overlay" id="changelog-drawer-overlay">
+        <aside class="drawer glass-panel" id="changelog-drawer">
+            <div class="drawer-header">
+                <div class="drawer-title-wrap">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <h3>Registro Mutazioni</h3>
+                </div>
+                <button class="icon-btn" id="close-drawer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="drawer-sub">
+                Tutte le variazioni d'orario, lezioni sciolte dal TBD e cancellazioni storicizzate in modo trasparente.
+            </div>
+            <div class="drawer-content" id="changelog-list">
+                <!-- Voci del changelog generate da JS -->
+            </div>
+        </aside>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Copiato negli appunti!</div>
+
+    <script src="script.js"></script>
+</body>
+</html>
